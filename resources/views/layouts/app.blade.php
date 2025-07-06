@@ -172,6 +172,9 @@
                     <li class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">
                         <a href="{{ route('dashboard') }}"><i class="fas  fa-map-location-dot"></i> GIS Ketenagakerjaan</a>
                     </li>
+                    <li class="{{ request()->routeIs('demografi.index') ? 'active' : '' }}">
+                        <a href="{{ route('demografi.index') }}"><i class="fas fa-users"></i> Demografi</a>
+                    </li>
                     <li class="{{ request()->routeIs('data.index') ? 'active' : '' }}">
                         <a href="{{ route('data.index') }}"><i class="fas fa-table"></i> Data Detail</a>
                     </li>
