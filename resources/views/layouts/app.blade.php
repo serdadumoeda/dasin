@@ -181,6 +181,9 @@
                     <li class="{{ request()->routeIs('bansos.index') ? 'active' : '' }}">
                         <a href="{{ route('bansos.index') }}"><i class="fas fa-hand-holding-heart"></i> Akses Bansos</a>
                     </li>
+                    <li class="{{ request()->routeIs('jamsostk.index') ? 'active' : '' }}">
+                        <a href="{{ route('jamsostk.index') }}"><i class="fas fa-shield-alt"></i> Akses Jamsos TK</a>
+                    </li>
                     <li class="{{ request()->routeIs('data.index') ? 'active' : '' }}">
                         <a href="{{ route('data.index') }}"><i class="fas fa-table"></i> Data Detail</a>
                     </li>

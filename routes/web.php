@@ -9,10 +9,13 @@ use App\Http\Controllers\Admin\AccessRequestController;
 use App\Http\Controllers\DemografiController;
 use App\Http\Controllers\DisabilitasController;
 use App\Http\Controllers\BansosController;
+use App\Http\Controllers\JamsostkController; 
+
+
 
 
 Route::get('/', function () {
-    return view('welcome');
+    return to_route('login');
 });
 
 Route::middleware('auth')->group(function () {
@@ -63,6 +66,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/demografi', [DemografiController::class, 'index'])->name('demografi.index');
     Route::get('/disabilitas', [DisabilitasController::class, 'index'])->name('disabilitas.index');
     Route::get('/akses-bansos', [BansosController::class, 'index'])->name('bansos.index');
+    Route::get('/akses-jamsos-tk', [JamsostkController::class, 'index'])->name('jamsostk.index');
 });
 
 require __DIR__.'/auth.php';
