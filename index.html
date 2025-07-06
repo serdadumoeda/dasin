@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Ketenagakerjaan</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    .active-menu {
+      @apply text-yellow-400 font-bold bg-blue-800 rounded px-2;
+    }
+    .tab-active {
+      @apply bg-blue-600 text-white;
+    }
+  </style>
+</head>
+<body class="bg-gray-100 min-h-screen font-sans text-gray-900">
+
+  <div class="flex flex-col lg:flex-row">
+
+    <!-- Sidebar -->
+    <aside class="bg-blue-900 text-white w-full lg:w-64 p-4 flex flex-col">
+      <div class="text-center mb-6">
+        <img src="logo-kemnaker.svg" alt="Kemnaker" class="mx-auto h-10 mb-2">
+        <h1 class="font-bold text-lg">KEMNAKER</h1>
+      </div>
+      <nav class="flex-1">
+        <ul id="sidebarMenu" class="space-y-3 text-sm">
+          <li><a href="#" class="flex items-center space-x-2 active-menu" data-menu="Home"><i data-lucide="home" class="w-5 h-5"></i><span>Home</span></a></li>
+          <li><a href="#" class="flex items-center space-x-2" data-menu="Demografi"><i data-lucide="users" class="w-5 h-5"></i><span>Demografi</span></a></li>
+          <li><a href="#" class="flex items-center space-x-2" data-menu="Kebekerjaan"><i data-lucide="briefcase" class="w-5 h-5"></i><span>Kebekerjaan</span></a></li>
+          <li><a href="#" class="flex items-center space-x-2" data-menu="Kompetensi"><i data-lucide="award" class="w-5 h-5"></i><span>Kompetensi</span></a></li>
+          <li><a href="#" class="flex items-center space-x-2" data-menu="Kesejahteraan"><i data-lucide="heart" class="w-5 h-5"></i><span>Kesejahteraan & Disabilitas</span></a></li>
+          <li><a href="#" class="flex items-center space-x-2" data-menu="DrillDown"><i data-lucide="zoom-in" class="w-5 h-5"></i><span>Data Individu</span></a></li>
+        </ul>
+      </nav>
+      <footer class="mt-6 text-xs text-center text-gray-300">
+        © 2025 SIAPkerja oleh Kemnaker
+      </footer>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-6 bg-white">
+      <!-- Header -->
+      <div class="flex flex-col md:flex-row justify-between items-start md:items-center border-b pb-4 mb-6 gap-4">
+        <h2 class="text-xl font-semibold text-blue-800">Data Induk Ketenagakerjaan Nasional Berbasis NIK</h2>
+        <div class="text-sm text-gray-600">
+          <p>Periode Pemutakhiran Data</p>
+          <p class="font-semibold">31/04/2025</p>
+        </div>
+      </div>
+
+      <!-- Tab Button -->
+      <div id="tabs" class="flex flex-wrap gap-2 mb-6">
+        <button class="tab-btn tab-active px-4 py-2 rounded border border-blue-600" data-tab="nasional">Nasional</button>
+        <button class="tab-btn px-4 py-2 rounded border border-blue-600" data-tab="provinsi">Provinsi</button>
+        <button class="tab-btn px-4 py-2 rounded border border-blue-600" data-tab="kota">Kabupaten/Kota</button>
+      </div>
+
+      <!-- Summary Box -->
+      <div class="bg-blue-50 p-4 rounded-lg shadow text-center w-full sm:w-fit mb-6">
+        <p class="text-sm text-gray-700">Jumlah Tenaga Kerja Terdata</p>
+        <p class="text-3xl font-bold text-blue-800">118.779.036</p>
+      </div>
+
+      <!-- Legend -->
+      <div class="flex flex-wrap gap-4 text-sm text-gray-700 mb-6">
+        <span>Status Kebekerjaan</span>
+        <span class="flex items-center gap-1"><i data-lucide="check-circle" class="w-4 h-4"></i> Kepemilikan Sertifikasi</span>
+        <span class="flex items-center gap-1"><i data-lucide="book-open" class="w-4 h-4"></i> Pernah Ikut PBK</span>
+        <span class="flex items-center gap-1"><i data-lucide="briefcase" class="w-4 h-4"></i> Pernah Ikut Pemagangan</span>
+        <span class="flex items-center gap-1"><i data-lucide="users" class="w-4 h-4"></i> Pernah Ikut TKM</span>
+        <span class="flex items-center gap-1"><i data-lucide="store" class="w-4 h-4"></i> Memiliki Usaha</span>
+      </div>
+
+      <!-- Placeholder Map -->
+      <div class="bg-gray-100 h-[350px] rounded-lg flex items-center justify-center border border-dashed">
+        <span class="text-gray-500 italic">[Peta Sebaran Tenaga Kerja Berdasarkan Provinsi]</span>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Icon init
+    lucide.createIcons();
+
+    // Menu highlight
+    document.querySelectorAll('#sidebarMenu a').forEach(link => {
+      link.addEventListener('click', e => {
+        e.preventDefault();
+        document.querySelectorAll('#sidebarMenu a').forEach(l => l.classList.remove('active-menu'));
+        link.classList.add('active-menu');
+      });
+    });
+
+    // Tab switching
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('tab-active'));
+        btn.classList.add('tab-active');
+      });
+    });
+  </script>
+</body>
+</html>
