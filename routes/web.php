@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\UserManagementController;
 use App\Http\Controllers\Admin\AccessRequestController;
 use App\Http\Controllers\DemografiController;
+use App\Http\Controllers\DisabilitasController;
 
 
 Route::get('/', function () {
@@ -59,6 +60,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/api/kabupaten', [DataIndukController::class, 'getKabupaten'])->name('api.kabupaten');
     Route::post('/request-access-by-filter', [DataIndukController::class, 'requestAccessByFilter'])->name('access.request.by-filter');
     Route::get('/demografi', [DemografiController::class, 'index'])->name('demografi.index');
+    Route::get('/disabilitas', [DisabilitasController::class, 'index'])->name('disabilitas.index');
 });
 
 require __DIR__.'/auth.php';

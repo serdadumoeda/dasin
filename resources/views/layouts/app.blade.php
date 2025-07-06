@@ -175,9 +175,13 @@
                     <li class="{{ request()->routeIs('demografi.index') ? 'active' : '' }}">
                         <a href="{{ route('demografi.index') }}"><i class="fas fa-users"></i> Demografi</a>
                     </li>
+                    <li class="{{ request()->routeIs('disabilitas.index') ? 'active' : '' }}">
+                        <a href="{{ route('disabilitas.index') }}"><i class="fas fa-wheelchair"></i> Disabilitas</a>
+                    </li>
                     <li class="{{ request()->routeIs('data.index') ? 'active' : '' }}">
                         <a href="{{ route('data.index') }}"><i class="fas fa-table"></i> Data Detail</a>
                     </li>
+
 
                     @hasanyrole('Operator Pusdatik|Pimpinan Operator Pusdatik|Superadmin')
                     <li class="{{ request()->routeIs('admin.requests.*') ? 'active' : '' }}">
