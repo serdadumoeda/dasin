@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\UserManagementController;
 use App\Http\Controllers\Admin\AccessRequestController;
 use App\Http\Controllers\DemografiController;
 use App\Http\Controllers\DisabilitasController;
+use App\Http\Controllers\BansosController;
 
 
 Route::get('/', function () {
@@ -61,6 +62,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/request-access-by-filter', [DataIndukController::class, 'requestAccessByFilter'])->name('access.request.by-filter');
     Route::get('/demografi', [DemografiController::class, 'index'])->name('demografi.index');
     Route::get('/disabilitas', [DisabilitasController::class, 'index'])->name('disabilitas.index');
+    Route::get('/akses-bansos', [BansosController::class, 'index'])->name('bansos.index');
 });
 
 require __DIR__.'/auth.php';
