@@ -3,7 +3,7 @@
         Data Detail Ketenagakerjaan
     </x-slot>
 
-    {{-- Menambahkan CSS yang hilang untuk filter dan header --}}
+    {{-- Menambahkan CSS yang diperlukan untuk menata filter dan header --}}
     @push('styles')
     <style>
         .dashboard-header-container {
@@ -20,19 +20,8 @@
             gap: 1rem;
             flex-grow: 1; /* Biarkan filter mengisi ruang yang tersedia */
         }
-        .filters-modern select {
-            width: 100%;
-            border: 1px solid #d1d5db;
-            border-radius: 0.375rem;
-            padding: 0.6rem 1rem;
-            background-color: #fff;
-            font-size: 0.875rem;
-            transition: border-color 0.2s, box-shadow 0.2s;
-        }
-        .filters-modern select:focus {
-            border-color: #007bff;
-            box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
-            outline: none;
+        .summary-card-container, .periode-data-container {
+            display: none; /* Sembunyikan card dan periode data di halaman ini */
         }
         .reset-button {
             text-decoration: none;
@@ -47,6 +36,8 @@
             font-weight: 600;
             font-size: 0.875rem;
             transition: background-color 0.2s;
+            height: fit-content;
+            align-self: end;
         }
         .reset-button:hover {
             background-color: #d1d5db;
@@ -54,42 +45,79 @@
     </style>
     @endpush
 
-    <div class="content-card">
-        @if (session('success'))
-            <div class="alert alert-success">{{ session('success') }}</div>
-        @endif
-        @if (session('warning') || session('error'))
-            <div class="alert alert-danger">{{ session('warning') ?: session('error') }}</div>
-        @endif
 
-        {{-- FORMULIR FILTER --}}
+    <div class="content-card">
+        @if (session('success')) <div class="alert alert-success">{{ session('success') }}</div> @endif
+        @if (session('error')) <div class="alert alert-danger">{{ session('error') }}</div> @endif
+
         <div class="card-header" style="display: block; border-bottom: none; padding-bottom: 0;">
-             <form method="GET" action="{{ route('data.index') }}" id="filter-form-detail">
-                {{-- Menggunakan class yang sama dengan dashboard --}}
+            <form method="GET" action="{{ route('data.index') }}" id="filter-form-detail">
+                {{-- Menggunakan class yang sama dengan dashboard untuk layout konsisten --}}
                 <div class="dashboard-header-container">
                     <div class="filters-modern">
-                        @foreach($filterOptions as $key => $options)
-                        <select name="{{ $key }}" onchange="this.form.submit();">
+                        {{-- Filter Provinsi --}}
+                        <select name="provinsi_ktp" id="provinsi-filter">
+                            <option value="">Pilih Provinsi</option>
+                            @foreach($filterOptions['provinsi_ktp'] as $prov)
+                                <option value="{{ $prov }}" @selected(request('provinsi_ktp') == $prov)>{{ $prov }}</option>
+                            @endforeach
+                        </select>
+                        
+                        {{-- Filter Kabupaten (diisi oleh JS) --}}
+                        <select name="kabupaten_kota_ktp" id="kabupaten-filter" @if(!request('provinsi_ktp')) disabled @endif>
+                            <option value="">Pilih Kabupaten/Kota</option>
+                        </select>
+
+                        {{-- Filter lainnya --}}
+                        @foreach(Arr::except($filterOptions, 'provinsi_ktp') as $key => $options)
+                        <select name="{{ $key }}">
                             <option value="">{{ ucwords(str_replace('_', ' ', $key)) }}</option>
                             @foreach($options as $value => $label)
-                                <option value="{{ $value }}" @selected(isset($currentFilters[$key]) && $currentFilters[$key] == $value)>
+                                <option value="{{ $value }}" @selected(request($key) == $value)>
                                     {{ $label }}
                                 </option>
                             @endforeach
                         </select>
                         @endforeach
                         
-                        @if(count(array_filter($currentFilters)) > 0)
-                            <a href="{{ route('data.index') }}" class="reset-button">Reset Filter</a>
-                        @endif
+                        {{-- Tombol Submit dan Reset --}}
+                        <div style="display: flex; gap: 10px;">
+                            <button type="submit" class="btn btn-primary" style="width: 100%;">Terapkan</button>
+                            @if(count(array_filter(request()->query())) > 0)
+                                <a href="{{ route('data.index') }}" class="reset-button">Reset</a>
+                            @endif
+                        </div>
                     </div>
                 </div>
             </form>
-            <h3 style="border-top: 1px solid #e5e7eb; padding-top: 20px; margin-top:20px;">
-                Daftar Lengkap Tenaga Kerja (Halaman {{ $data->currentPage() }} dari {{ $data->lastPage() }})
-            </h3>
+            
+            {{-- Bagian Permintaan Akses & Pencarian --}}
+            <div class="card-header" style="padding-bottom: 15px; margin-top:20px; border-top: 1px solid #e5e7eb; padding-top: 20px;">
+                @if($unmaskNik)
+                    {{-- Form Pencarian --}}
+                    <form method="GET" action="{{ route('data.index') }}" class="action-cell" style="width:100%; gap: 10px;">
+                        <input type="search" name="search" class="form-input" placeholder="Cari berdasarkan NIK atau Nama..." value="{{ request('search') }}">
+                        <button type="submit" class="btn btn-primary">Cari</button>
+                    </form>
+                @else
+                    {{-- Form Permintaan Akses --}}
+                    <h3>Data NIK dan Nama disamarkan</h3>
+                    @can('request unmasked data')
+                    <form action="{{ route('access.request.by-filter') }}" method="POST">
+                        @csrf
+                        @foreach(request()->query() as $key => $value)
+                            <input type="hidden" name="{{ $key }}" value="{{ $value }}">
+                        @endforeach
+                        <button type="submit" class="btn btn-approve">
+                            <i class="fas fa-unlock-alt"></i> Minta Akses untuk Data Terfilter
+                        </button>
+                    </form>
+                    @endcan
+                @endif
+            </div>
         </div>
 
+        {{-- Tabel Data --}}
         <div class="table-responsive">
             <table class="data-table">
                 <thead>
@@ -148,33 +176,16 @@
                 <tbody>
                     @forelse ($data as $item)
                         <tr>
-                            {{-- NIK dengan Masking & Logika Tombol Minta Akses --}}
                             <td style="font-family: monospace;">
                                 @if($unmaskNik)
                                     <span>{{ $item->nik }}</span>
                                 @else
                                     <div class="action-cell" style="justify-content: space-between; gap: 1rem;">
                                         <span>{{ $item->masked_nik }}</span>
-                                        @can('request unmasked data')
-                                            @if(in_array($item->nik, $requestedNiks))
-                                                <button type="button" class="btn btn-secondary" style="padding: 4px 10px; font-size: 0.75rem; white-space: nowrap; cursor: not-allowed;" disabled>
-                                                    <i class="fas fa-check"></i> Diminta
-                                                </button>
-                                            @else
-                                                <form action="{{ route('access.request.store') }}" method="POST" style="margin: 0;">
-                                                    @csrf
-                                                    <input type="hidden" name="nik_requested" value="{{ $item->nik }}">
-                                                    <button type="submit" class="btn btn-primary" style="padding: 4px 10px; font-size: 0.75rem; white-space: nowrap;">
-                                                        <i class="fas fa-unlock-alt"></i> Minta Akses
-                                                    </button>
-                                                </form>
-                                            @endif
-                                        @endcan
                                     </div>
                                 @endif
                             </td>
-                            {{-- Data Kolom Lainnya --}}
-                            <td>{{ $item->nama }}</td>
+                            <td>{{ $unmaskNik ? $item->nama : $item->masked_nama }}</td>
                             <td>{{ $item->jenis_kelamin }}</td>
                             <td>{{ $item->umur }}</td>
                             <td>{{ $item->provinsi_ktp }}</td>
@@ -241,4 +252,46 @@
             </div>
         @endif
     </div>
+
+    @push('scripts')
+    <script>
+    // ... (Skrip JavaScript untuk cascading dropdown dari respon sebelumnya tetap sama di sini) ...
+    document.addEventListener('DOMContentLoaded', function() {
+        const provinsiFilter = document.getElementById('provinsi-filter');
+        const kabupatenFilter = document.getElementById('kabupaten-filter');
+        const currentKabupaten = @json(request('kabupaten_kota_ktp'));
+
+        function fetchKabupaten(provinsi, selectedKab) {
+            if (!provinsi) {
+                kabupatenFilter.innerHTML = '<option value="">Pilih Kabupaten/Kota</option>';
+                kabupatenFilter.disabled = true;
+                return;
+            }
+            
+            fetch(`{{ route('api.kabupaten') }}?provinsi=${provinsi}`)
+                .then(response => response.json())
+                .then(data => {
+                    kabupatenFilter.innerHTML = '<option value="">Pilih Kabupaten/Kota</option>';
+                    data.forEach(kab => {
+                        const option = new Option(kab, kab);
+                        if(kab === selectedKab) {
+                            option.selected = true;
+                        }
+                        kabupatenFilter.add(option);
+                    });
+                    kabupatenFilter.disabled = false;
+                });
+        }
+
+        if (provinsiFilter.value) {
+            fetchKabupaten(provinsiFilter.value, currentKabupaten);
+        }
+
+        provinsiFilter.addEventListener('change', function() {
+            kabupatenFilter.innerHTML = '<option value="">Memuat...</option>';
+            fetchKabupaten(this.value, null);
+        });
+    });
+    </script>
+    @endpush
 </x-app-layout>

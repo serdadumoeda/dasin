@@ -170,7 +170,7 @@
             <nav class="sidebar-nav">
                 <ul>
                     <li class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">
-                        <a href="{{ route('dashboard') }}"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+                        <a href="{{ route('dashboard') }}"><i class="fas  fa-map-location-dot"></i> GIS Ketenagakerjaan</a>
                     </li>
                     <li class="{{ request()->routeIs('data.index') ? 'active' : '' }}">
                         <a href="{{ route('data.index') }}"><i class="fas fa-table"></i> Data Detail</a>

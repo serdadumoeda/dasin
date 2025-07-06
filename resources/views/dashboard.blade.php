@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        Dashboard Data Induk Ketenagakerjaan
+        Peta Data Ketenagakerjaan
     </x-slot>
 
     @push('styles')

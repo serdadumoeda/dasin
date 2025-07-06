@@ -25,19 +25,17 @@ class DataInduk extends Model
      *
      * @return string
      */
+    // Masking NIK: 4 karakter awal
     public function getMaskedNikAttribute(): string
     {
-        // Ambil nilai NIK dari atribut model
         $nik = $this->attributes['nik'];
-    
-        // Cek jika NIK ada dan panjangnya lebih dari 10 karakter
-        if ($nik && strlen($nik) > 10) {
-            // Jika valid, kembalikan NIK yang sudah di-masking
-            return substr($nik, 0, 6) . '******' . substr($nik, -4);
-        }
-    
-        // Jika NIK null, kosong, atau tidak valid, kembalikan string kosong atau teks placeholder
-        // Ini adalah perbaikan untuk memastikan fungsi SELALU mengembalikan string.
-        return 'NIK Tidak Tersedia';
+        return ($nik && strlen($nik) > 4) ? substr($nik, 0, 4) . str_repeat('*', strlen($nik) - 4) : 'NIK Tdk Valid';
+    }
+
+    // Masking Nama: 4 karakter awal
+    public function getMaskedNamaAttribute(): string
+    {
+        $nama = $this->attributes['nama'];
+        return ($nama && strlen($nama) > 4) ? substr($nama, 0, 4) . '**********' : 'Nama Tdk Valid';
     }
 }

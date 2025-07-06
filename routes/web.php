@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\UserManagementController;
 use App\Http\Controllers\Admin\AccessRequestController;
 
+
 Route::get('/', function () {
     return view('welcome');
 });
@@ -53,6 +54,9 @@ Route::middleware('auth')->group(function () {
         Route::resource('users', UserManagementController::class)
             ->middleware(['role:Pimpinan Operator Pusdatik|Superadmin']);
     });
+
+    Route::get('/api/kabupaten', [DataIndukController::class, 'getKabupaten'])->name('api.kabupaten');
+    Route::post('/request-access-by-filter', [DataIndukController::class, 'requestAccessByFilter'])->name('access.request.by-filter');
 });
 
 require __DIR__.'/auth.php';
