@@ -3,67 +3,6 @@
         Demografi Tenaga Kerja
     </x-slot>
 
-    @push('styles')
-    <style>
-        /* Modern Tab Styling */
-        .tabs { display: flex; border-bottom: 2px solid #e5e7eb; margin-bottom: 1.5rem; }
-        .tab-button {
-            padding: 12px 24px;
-            cursor: pointer;
-            border: none;
-            background-color: transparent;
-            font-size: 1rem;
-            font-weight: 600;
-            color: #6b7280;
-            border-bottom: 3px solid transparent;
-            margin-bottom: -2px;
-            transition: all 0.2s ease-in-out;
-        }
-        .tab-button:hover { color: #374151; }
-        .tab-button.active { color: #007bff; border-bottom-color: #007bff; }
-        .tab-content { display: none; }
-        .tab-content.active { display: block; animation: fadeIn 0.5s; }
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-
-        /* Modern Header & Filter Styling */
-        .dashboard-header-container { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; flex-wrap: wrap; margin-bottom: 1.5rem; }
-        .filters-modern { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; flex: 3 1 500px; }
-        .filters-modern select {
-            width: 100%;
-            border: 1px solid #d1d5db;
-            border-radius: 0.375rem;
-            padding: 0.6rem 1rem;
-            background-color: #fff;
-            font-size: 0.875rem;
-            transition: border-color 0.2s, box-shadow 0.2s;
-        }
-        .filters-modern select:focus { border-color: #007bff; box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25); outline: none; }
-        .summary-card-container { flex: 2 1 320px; }
-        .periode-data-container { flex: 1 1 180px; text-align: right; color: #6b7280; padding-top: 0.5rem; }
-        .periode-data-container p { font-size: 0.75rem; margin-bottom: 0.25rem; text-transform: uppercase; letter-spacing: 0.5px; }
-        .periode-data-container h4 { font-weight: 600; font-size: 1rem; color: #1f2937; }
-        .reset-button { text-decoration:none; padding: 0.6rem 1rem; border-radius: 0.375rem; background-color: #e5e7eb; color: #374151; text-align:center; display:flex; align-items:center; justify-content:center; font-weight: 600; font-size: 0.875rem; transition: background-color 0.2s; }
-        .reset-button:hover { background-color: #d1d5db; }
-
-        /* Map & Legend */
-        .map-container { height: 550px; width: 100%; border-radius: 0.5rem; background-color: #f3f4f6; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -2px rgba(0,0,0,0.1); }
-        .legend { line-height: 18px; color: #555; background: white; padding: 6px 10px; border-radius: 5px; box-shadow: 0 1px 5px rgba(0,0,0,0.2); }
-        .legend i { width: 18px; height: 18px; float: left; margin-right: 8px; opacity: 0.9; border: 1px solid #ccc; }
-        .charts-grid { 
-            display: grid;
-            grid-template-columns: repeat(2, 1fr); /* 2 kolom */
-            gap: 1.5rem;
-        }
-        @media (max-width: 992px) {
-            .charts-grid {
-                grid-template-columns: 1fr; /* 1 kolom di layar kecil */
-            }
-        }
-        .chart-container { background: #fff; padding: 1.5rem; border-radius: 0.5rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
-        .chart-container h3 { font-size: 1.125rem; font-weight: 600; margin-bottom: 1rem; color: #1f2937; }
-    </style>
-    @endpush
-
     {{-- Header dengan Filter, Card, dan Periode Data --}}
     <div class="dashboard-header-container">
         <form method="GET" action="{{ route('demografi.index') }}" class="filters-modern">
@@ -71,12 +10,12 @@
             <select name="{{ $key }}" onchange="this.form.submit();">
                 <option value="">{{ ucwords(str_replace('_', ' ', $key)) }}</option>
                 @foreach($options as $value => $label)
-                    <option value="{{ $value }}" @selected(isset($currentFilters[$key]) && $currentFilters[$key] == $value)>{{ $label }}</option>
+                <option value="{{ $value }}" @selected(isset($currentFilters[$key]) && $currentFilters[$key]==$value)>{{ $label }}</option>
                 @endforeach
             </select>
             @endforeach
             @if(count(array_filter($currentFilters)) > 0)
-                <a href="{{ route('demografi.index') }}" class="reset-button">Reset</a>
+            <a href="{{ route('demografi.index') }}" class="reset-button">Reset</a>
             @endif
         </form>
         <div class="summary-card-container">
@@ -121,14 +60,6 @@
             </div>
         </div>
     </div>
-    
-    @push('styles')
-    <style>
-        .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 1.5rem; }
-        .chart-container { background: #fff; padding: 1.5rem; border-radius: 0.5rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
-        .chart-container h3 { font-size: 1.125rem; font-weight: 600; margin-bottom: 1rem; color: #1f2937; }
-    </style>
-    @endpush
 
     @push('scripts')
     {{-- Memuat Chart.js dan plugin Treemap dari CDN --}}
@@ -161,8 +92,7 @@
                 type: 'bar',
                 data: {
                     labels: umurLabels,
-                    datasets: [
-                        {
+                    datasets: [{
                             label: 'Laki-laki',
                             data: umurLabels.map(l => (kelompokUmurData[l]['Laki-laki'] || 0) * -1), // data negatif untuk sisi kiri
                             backgroundColor: '#3498db',
@@ -186,7 +116,9 @@
                                 callback: value => Math.abs(value) // Tampilkan label sumbu x sebagai nilai absolut
                             }
                         },
-                        y: { stacked: true }
+                        y: {
+                            stacked: true
+                        }
                     },
                     plugins: {
                         tooltip: {
@@ -203,14 +135,17 @@
                 type: 'treemap',
                 data: {
                     datasets: [{
-                        tree: Object.entries(pendidikanData).map(([key, value]) => ({nama: key, total: value})),
+                        tree: Object.entries(pendidikanData).map(([key, value]) => ({
+                            nama: key,
+                            total: value
+                        })),
                         key: 'total',
                         groups: ['nama'],
                         backgroundColor: (ctx) => ['#2980b9', '#27ae60', '#f1c40f', '#e67e22', '#c0392b', '#8e44ad', '#16a085'][ctx.index % 7]
                     }]
                 },
                 options: {
-                     plugins: {
+                    plugins: {
                         tooltip: {
                             callbacks: {
                                 label: context => `${context.raw.g}: ${context.raw.v.toLocaleString('id-ID')}`
@@ -231,7 +166,13 @@
                         backgroundColor: '#16a085'
                     }]
                 },
-                options: { scales: { y: { beginAtZero: true } } }
+                options: {
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
             });
         });
     </script>

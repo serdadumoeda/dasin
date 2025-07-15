@@ -25,8 +25,8 @@ Route::middleware('auth')->group(function () {
         ->name('dashboard');
 
     // Halaman data detail
-    Route::get('/data-induk', [DataIndukController::class, 'index'])
-        ->name('data.index');
+    Route::get('/data-induk', [DataIndukController::class, 'index'])->name('data.index');
+    Route::get('/data-induk/ajax', [DataIndukController::class, 'ajax'])->name('data.ajax');
 
     // Rute lain untuk profil, dll.
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -61,8 +61,9 @@ Route::middleware('auth')->group(function () {
             ->middleware(['role:Pimpinan Operator Pusdatik|Superadmin']);
     });
 
-    Route::get('/api/kabupaten', [DataIndukController::class, 'getKabupaten'])->name('api.kabupaten');
-    Route::post('/request-access-by-filter', [DataIndukController::class, 'requestAccessByFilter'])->name('access.request.by-filter');
+    Route::get('/data-induk/get-kabupaten', [DataIndukController::class, 'getKabupaten'])->name('get.kabupaten');
+    Route::post('/data-induk/request-access', [DataIndukController::class, 'requestAccessByFilter'])->name('access.request.by-filter');
+    
     Route::get('/demografi', [DemografiController::class, 'index'])->name('demografi.index');
     Route::get('/disabilitas', [DisabilitasController::class, 'index'])->name('disabilitas.index');
     Route::get('/akses-bansos', [BansosController::class, 'index'])->name('bansos.index');
